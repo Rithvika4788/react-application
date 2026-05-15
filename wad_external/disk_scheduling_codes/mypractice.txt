@@ -1,0 +1,50 @@
+def total_headmovement(sequence):
+  total=0
+  for i in range(len(sequence)-1):
+    total+=abs(sequence[i]-sequence[i+1])
+  return total
+
+def fcfs(head,requests):
+  return [head]+requests
+
+def sstf(head,requests):
+  current=head
+  req=requests.copy()
+  sequence=[head]
+  while req:
+    closest=min(req,key=lambda x:(x-current))
+    req.remove(closest)
+    sequence.append(closest)
+    current=closest
+  return sequence
+
+def scan(head,requests):
+  left=[l for l in requests if l<head]
+  right=[r for r in requests if r>head]
+  left.sort()
+  right.sort()
+  if direction=="left":
+    return [head]+left[::-1]+[mini]+right
+  else:
+    return [head]+right+[maxi]+left[::-1]
+
+def plot_gantt(sequence,title,mini,maxi):
+  y=list(range(len(sequence)))
+  plt.plot(sequence,y,marker='o')
+  for i,val in enumerate(sequence):
+    plt.text(val,i,str(val))
+  plt.xlim(mini,maxi)
+  plt.ylim(-1,len(sequence))
+  plt.title(title)
+  plt.xlabel("Disk requests")
+  plt.ylabel("Orders")
+  plt.show()
+
+mini=int(input('Enter the minimum range of disks'))
+maxi=int(input('Enter the maximum range of disks'))
+requests=list(int(input('Give the disk scheduling requests')))
+head=int(input('Give the head position'))
+sequence=fcfs(head,requests)
+print(sequence)
+total_headmovement(sequence)
+plot_gantt(sequence,title,mini,maxi)

@@ -1,0 +1,87 @@
+#TAKE INPUTS
+ms=int(input('Enter the memory size'))
+fs=int(input('Enter the file size'))
+print('Give the sizes of the memory locations')
+memory=[]
+for i in range(ms):
+   size=input('O if occupied or a number')
+   if size.upper()=='O':
+       memory.append(-1)
+    else:
+       memory.append(int(size))
+
+files={}
+for i in range(1,fs+1):
+   val=int(input())
+   f["f{i}"]=val
+
+
+def display_table(memory,files):
+   print("displaying the memory and files")
+   for i,value in enumerate(memory):
+      if value!=-1:
+        print(f"Seg{i} is having {value} MB free")
+      else:
+        print(f"seg{i} is occupied")
+    for f in files:
+      print(f"{f} = {files[f]} MB")
+
+
+def first_fit(memory,files):
+  allocations={}
+  allocation_table={}
+  memory=memory[:]
+  for f in files:
+    size=files[f]
+    for i in range(len(memory)):
+      if memory[i]!=-1 and size<=memory[i]:
+        allocations[i]=f 
+        allocation_table[f]=i 
+        memory[i]=-1
+        break
+  return memory,allocations,allocation_table
+
+def best_fit(memory,files):
+  allocation_table={}
+  allocations={}
+  memory=[:]
+  for f in files:
+    size=files[f]
+    best_idx=-1
+    best_size=-1
+    for i,value in enumerate(memory):
+      if value!=-1 and size<value and value<best_size:
+        best_idx=i 
+        best_size=value
+    if best_size!=-1:
+      allocation_table[f]=i 
+      allocations[i]=f 
+      memory[i]=-1
+  return memory,allocations,allocation_table
+
+def table_after_allocation(files,allocation_table):
+  print('File\tSize\tSegment')
+  for f in sorted(files):
+    if f in allocation_table:
+      print('{f} {files[f]} allocation_table[f]')
+    else:
+      print('{f} {files[f]} Not Allocated')
+    
+def gantt_chart(memory,allocations):
+  labels=[]
+  for i in range(len(memory)):
+    if i in allocations:
+      labels.append(allocations[i])
+    elif memory[i]==-1:
+      labels.append('O')
+    else:
+      labels.append('_')
+  fig,ax=plt.subplots()
+  for i,label in enumerate(labels):
+    plt.barh(0,1,left=i)
+    plt.text(i+0.5,0,label,ha='center',va='center')
+  plt.set_xlim(0,len(lables))
+  plt.set_xticks(len(lables))
+  plt.set_yticks([])
+  plt.set_title(title)
+  plt.show()

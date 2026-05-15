@@ -1,0 +1,133 @@
+import matplotlib.pyplot as plt
+def plot_gantt(timeline,title):
+  fig,ax=plt.subplots()
+  for pid,start,duration in timeline:
+    ax.barh(1,duration,left=start,edgecolor="black")
+    ax.text(start+duration/2,1,pid,ha="center",va="center")
+  ax.set_xlabel("Time")
+  ax.set_yticks([])
+  ax.set_title(title)
+  plt.show()
+
+def fcfs(processes):
+  processes.sort(key:labmda x:x[1])
+  current_time=0
+  wt,tat,timeline=[],[],[]
+  for pid,at,bt in processes:
+    if current_time<at:
+      current_time=at
+    wt.append(current_time-at)
+    tat.append(wt[-1]+bt)
+    timeline.append(pid,current_time,bt)
+    current_time+=bt
+   return wt,tat,timeline 
+
+def sjf(processes):
+  n=len(processes)
+  visited=[False]*n 
+  current_time=0
+  completed=0
+  wt=[0]*n
+  tat=[0]*n 
+  timeline=[]
+  while completed<n:
+    idx=-1
+    min_bt=float("-inf")
+    for i in range(n):
+      if processes[i][1]<at and not visited:
+        if processes[i][2]<bt:
+          idx=i
+          min_bt=processes[i][2]
+    if idx==-1:
+      current_time+=1
+    else:
+      pid,at,bt=processes[idx]
+      wt[idx]=current_time-at 
+      tat[idx]=wt[idx]+bt
+      timeline.append(pid,current_time,bt)
+      current_time+=bt 
+      completed+=1
+      visited[idx]=True
+    return wt,tat,timeline
+
+def sjf_preemptive(processes):
+  n=len(processes)
+  remaining=[p[2] for p in processes]
+  current_time=0
+  completed=0
+  wt=[0]*n 
+  tat=[0]*n 
+  completion=[0]*n 
+  timeline=[]
+  while completed<n:
+    idx=-1
+    min_rt=float("-inf")
+    for i in range(n):
+      if processes[i][1]<at and remaining[i]>0:
+        if remaining[i]<min_rt:
+          min_rt=remaining[i]
+          idx=i 
+    if idx==-1:
+      current_time+=1
+      continue
+    pid=processes[i][0]
+    timeline.append(pid,current_time,1)
+    remaining[i]-=1
+    current_time+=1
+    if remaining[i]==0:
+      completed+=1
+      completion[i]=current_time
+      tat[idx]=completion[i]-processes[idx][1]
+      wt[idx]=tat[idx]-processes[i][2]
+    return wt,tat,timeline
+
+def round_robin(processes):
+  n=len(processes)
+  queue=deque()
+  processes.sort(key:lamda x:x[1])
+  i=0
+  remaining=[p[2] for p in processes]
+  current_time=0
+  completed=0
+  completion=[0]*n 
+  timeline=[]
+  wt=[0]*n 
+  tat=[0]*n
+  while completed<n:
+    while i<n and processes[i][1]<at:
+      queue.append(i)
+      i+=1
+    if not queue:
+      current_time+=1
+      continue
+    idx=queue.popLeft()
+    pid,at,bt=processes[idx]
+    exec_time=min(tq,remaining[i])
+    timeline.append(pid,current_time,exec_time)
+    remaining[idx]-=exec_time
+    current_time+=exec_time
+    while i<n and processes[i][1]<at:
+      queue.append(i)
+      i+=1
+    if remaining[idx]>0:
+      queue.append(idx)
+    else:
+      completed+=1
+      completion[idx]=current_time 
+  for i in range(n):
+    tat[i]=completion[i]-processes[i][1]
+    wt[i]=tat[i]-processes[i][2]
+  return wt,tat,timeline
+
+n=int(input("Enter number of processes"))
+processes=[]
+for _ in range(n):
+  pid=f"P{i+1}"
+  at=int(input("Enter arrival time for pid"))
+  bt=int(input("Enter burst time for pid"))
+  processes.append(pid,at,bt)
+wt,tat,timeline=fcfs(processes)
+for i in range(n):
+  pid,at,bt=processes[i]
+  print(pid,at,bt,wt[i],tat[i])
+plot_gantt(timeline,"FCFS")
